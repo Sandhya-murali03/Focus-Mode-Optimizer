@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:7
+    container_name: focus-mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    networks:
+      - focus-network
+
+  backend:
+    build: ./backend
+    container_name: focus-backend
+    ports:
+      - "5000:5000"
+    environment:
+      - MONGODB_URI=mongodb://mongodb:27017/focus-optimizer
+      - JWT_SECRET=supersecretjwtkey2024
+      - PORT=5000
+      - CLIENT_URL=http://localhost:3000
+    depends_on:
+      - mongodb
+    networks:
+      - focus-network
+
+  frontend:
+    build: ./frontend
+    container_name: focus-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    networks:
+      - focus-network
+
+networks:
+  focus-network:
+    driver: bridge
+
+volumes:
+  mongo-data:
